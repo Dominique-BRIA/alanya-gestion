@@ -7,6 +7,8 @@ export const ROUTE_OPTIONS = [
   { value: "profile", label: "Profil" },
   { value: "statuses", label: "Statuts" },
   { value: "help", label: "Aide et FAQ" },
+  // 07/12/2026 : pour inviter chacun à choisir ses contacts de récupération.
+  { value: "recuperation", label: "Contacts de récupération" },
 ];
 
 /** Un lien de bouton n'est accepté qu'en http(s), comme côté serveur. */
