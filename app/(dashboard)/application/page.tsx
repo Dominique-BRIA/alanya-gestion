@@ -205,7 +205,7 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
             disabled={!peutModifier}
             onChange={(e) => setPlayStore(e.target.value)}
           />
-          <p className="text-xs text-zinc-500">Vide tant que l&apos;application n&apos;est pas publiée : seul le téléchargement direct est proposé.</p>
+          <p className="text-xs text-zinc-500">Vide tant que l&apos;application n&apos;est pas publiée : sur la page de téléchargement, le bouton Play Store annonce alors qu&apos;elle y arrive bientôt.</p>
         </div>
         <div className="space-y-1.5">
           <Label>Texte de l&apos;écran de mise à jour</Label>
