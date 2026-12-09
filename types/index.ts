@@ -445,7 +445,10 @@ export type BroadcastCriteriaField =
   | 'created_at'
   | 'last_seen'
   | 'verified_until'
-  | 'alanyaID';
+  | 'alanyaID'
+  | 'plateforme'
+  | 'build_android'
+  | 'android_sans_version';
 
 export type BroadcastCriteriaOp =
   | 'eq'

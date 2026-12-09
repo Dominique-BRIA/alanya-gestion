@@ -20,6 +20,9 @@ const FIELD_LABELS: Record<BroadcastCriteriaField, string> = {
   last_seen: 'Dernière activité',
   verified_until: 'Expiration vérif.',
   alanyaID: 'IDs Alanya',
+  plateforme: 'Plateforme',
+  build_android: 'Version Android',
+  android_sans_version: 'Android, ancienne version',
 };
 
 const GENRE_LABELS: Record<string, string> = {
@@ -67,6 +70,19 @@ function formatCondition(c: BroadcastCondition, ctx?: Contexte): string {
   }
   if (c.field === 'verification_status' && c.op === 'eq') {
     return `${label} : ${VERIFICATION_LABELS[Number(c.value)] || String(c.value)}`;
+  }
+  // Version des applications (09/12/2026).
+  if (c.field === 'plateforme') {
+    const noms: Record<string, string> = { android: 'Android', ios: 'iPhone', web: 'Site web' };
+    const liste = Array.isArray(c.value) ? c.value : [c.value];
+    return `${label} : ${liste.map((v) => noms[String(v)] ?? String(v)).join(', ')}`;
+  }
+  if (c.field === 'build_android') {
+    const mot = c.op === 'before' ? 'plus ancienne que' : c.op === 'after' ? 'plus récente que' : '=';
+    return `${label} ${mot} ${c.value}`;
+  }
+  if (c.field === 'android_sans_version') {
+    return 'Téléphones Android d’ancienne version';
   }
   if (c.field === 'alanyaID' && c.op === 'in' && Array.isArray(c.value)) {
     return `${c.value.length} identifiant(s)`;

@@ -1,0 +1,124 @@
+import { api } from '@/lib/api';
+import type { BroadcastCriteria } from '@/types';
+
+/**
+ * LA PAGE « APPLICATION » ET LES FENÊTRES (09/12/2026).
+ *
+ * Le serveur : `backend-alanya/src/lib/gestion/application.ts`. Le numéro de
+ * construction (build) est un entier qui ne fait que croître : celui de la
+ * CI pour le téléphone, la minute de construction pour le site.
+ */
+
+export type Plateforme = 'android' | 'ios' | 'web';
+
+export interface ReglagesApplication {
+  buildMinAndroid: number | null;
+  buildMinIos: number | null;
+  buildMinWeb: number | null;
+  refuserSansVersion: boolean;
+  lienPlayStore: string | null;
+  messageMiseAJour: string | null;
+}
+
+export interface ApkDepose {
+  fichier: string;
+  build: number;
+  version: string | null;
+  taille: number;
+  sha256: string;
+  deposeLe: string;
+}
+
+export interface LigneVersion {
+  plateforme: Plateforme;
+  build: number | null;
+  appareils: number;
+  comptes: number;
+}
+
+export interface EtatApplication {
+  reglages: ReglagesApplication;
+  apk: ApkDepose | null;
+  versions: { jours: number; versions: LigneVersion[]; androidSansVersion: number };
+  lienTelechargement: string;
+}
+
+export async function fetchApplication(): Promise<EtatApplication> {
+  const res = await api.get('/admin/application');
+  return res.data as EtatApplication;
+}
+
+export async function updateReglagesApplication(
+  payload: Partial<ReglagesApplication>,
+): Promise<ReglagesApplication> {
+  const res = await api.put('/admin/application', payload);
+  return res.data as ReglagesApplication;
+}
+
+/** Dépose l'APK (multipart), avec la progression de l'envoi en pourcentage. */
+export async function uploadApk(
+  fichier: File,
+  champs: { build?: string; version?: string },
+  onProgress?: (pourcent: number) => void,
+): Promise<ApkDepose> {
+  const form = new FormData();
+  form.append('fichier', fichier);
+  if (champs.build?.trim()) form.append('build', champs.build.trim());
+  if (champs.version?.trim()) form.append('version', champs.version.trim());
+  const res = await api.post('/admin/application/apk', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    // Un APK fait plusieurs dizaines de Mo : le délai de 30 s ne suffit pas.
+    timeout: 15 * 60_000,
+    onUploadProgress: (e) => {
+      if (onProgress && e.total) onProgress(Math.round((e.loaded / e.total) * 100));
+    },
+  });
+  return res.data as ApkDepose;
+}
+
+/* ══════════════ Fenêtres ══════════════ */
+
+export type ActionBouton = 'fermer' | 'lien' | 'mise_a_jour';
+export type Frequence = 'une_fois' | 'chaque_demarrage';
+
+export interface Fenetre {
+  id: number;
+  titre: string;
+  texte: string;
+  boutonLibelle: string | null;
+  boutonAction: ActionBouton;
+  boutonLien: string | null;
+  plateformes: Plateforme[];
+  buildMin: number | null;
+  buildMax: number | null;
+  criteres: BroadcastCriteria | null;
+  debut: string | null;
+  fin: string | null;
+  frequence: Frequence;
+  active: boolean;
+  creePar: string | null;
+  creeLe: string;
+  majLe: string;
+  vues: number;
+}
+
+export type FenetreSaisie = Omit<Fenetre, 'id' | 'creePar' | 'creeLe' | 'majLe' | 'vues'>;
+
+export async function fetchFenetres(): Promise<Fenetre[]> {
+  const res = await api.get('/admin/fenetres');
+  return (res.data as { fenetres: Fenetre[] }).fenetres;
+}
+
+export async function createFenetre(payload: FenetreSaisie): Promise<Fenetre> {
+  const res = await api.post('/admin/fenetres', payload);
+  return res.data as Fenetre;
+}
+
+export async function updateFenetre(id: number, payload: FenetreSaisie): Promise<Fenetre> {
+  const res = await api.put(`/admin/fenetres/${id}`, payload);
+  return res.data as Fenetre;
+}
+
+export async function deleteFenetre(id: number): Promise<void> {
+  await api.delete(`/admin/fenetres/${id}`);
+}

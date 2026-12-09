@@ -23,6 +23,8 @@ import {
   Flag,
   BadgeCheck,
   Sticker,
+  Smartphone,
+  PanelTop,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AdminAlerts } from "@/components/layout/AdminAlerts";
@@ -51,6 +53,7 @@ const navItemsAll = [
   { href: "/medias", label: "Médias", icon: ImageIcon, permission: "media.read" },
   { href: "/geolocation", label: "Géolocalisation", icon: MapPin, permission: "stats.read" },
   { href: "/broadcasts", label: "Diffusions", icon: Megaphone, permission: "broadcasts.read" },
+  { href: "/fenetres", label: "Fenêtres", icon: PanelTop, permission: "broadcasts.read" },
   { href: "/reports", label: "Signalements", icon: Flag, permission: "reports.read" },
   { href: "/welcome", label: "Bienvenue", icon: HandHeart, permission: "welcome.read" },
   // Catalogue officiel : lecture par tout administrateur (stickers.read) ;
@@ -68,6 +71,7 @@ const navItemsAll = [
   // une page en lecture seule, qui n'expose que des compteurs et des messages
   // d'erreur techniques — rien qu'un lecteur de statistiques ne puisse voir.
   { href: "/sante", label: "Santé du service", icon: HeartPulse, permission: "stats.read" },
+  { href: "/application", label: "Application", icon: Smartphone, permission: "settings.read" },
   { href: "/settings", label: "Paramètres", icon: Settings, permission: "settings.read" },
   { href: "/profile", label: "Mon profil", icon: UserCircle, permission: "profile.read" },
 ];

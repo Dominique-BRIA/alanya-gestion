@@ -10,7 +10,9 @@ import { Plus, Trash2 } from "lucide-react";
 
 /**
  * Le ciblage d'une diffusion, avec les champs que NOTRE base connaît :
- * pays, entreprise, type de compte, inscription, dernière activité.
+ * pays, entreprise, type de compte, inscription, dernière activité ; et,
+ * depuis le 09/12/2026, la version de l'application : plateforme, numéro de
+ * construction Android, téléphones Android qui n'envoient aucune version.
  * (Genre, âge et ville n'existent pas chez nous — voir
  * `backend-alanya/src/lib/gestion/diffusions.ts`.)
  */
@@ -32,6 +34,15 @@ const FIELDS: { value: BroadcastCriteriaField; label: string }[] = [
   { value: "type_compte", label: "Type de compte" },
   { value: "created_at", label: "Inscription" },
   { value: "last_seen", label: "Dernière activité" },
+  { value: "plateforme", label: "Plateforme" },
+  { value: "build_android", label: "Version Android" },
+  { value: "android_sans_version", label: "Android, ancienne version" },
+];
+
+const PLATEFORMES = [
+  { value: "android", label: "Android" },
+  { value: "ios", label: "iPhone" },
+  { value: "web", label: "Site web" },
 ];
 
 const DATE_FIELDS: BroadcastCriteriaField[] = ["created_at", "last_seen"];
@@ -41,6 +52,8 @@ function newDraft(): DraftCondition {
 }
 
 function isComplete(d: DraftCondition): boolean {
+  if (d.field === "android_sans_version") return true;
+  if (d.field === "build_android") return /^\d+$/.test(d.value.trim());
   if (DATE_FIELDS.includes(d.field) && (d.mode ?? "relatif") === "relatif") {
     return /^\d+$/.test(d.value.trim());
   }
@@ -58,9 +71,40 @@ export function draftToCriteria(drafts: DraftCondition[]): BroadcastCriteria {
           : { absolute: new Date(`${d.value}T00:00:00`).toISOString() };
       return { field: d.field, op, value };
     }
+    if (d.field === "plateforme") return { field: d.field, op: "eq" as const, value: d.value };
+    if (d.field === "android_sans_version") return { field: d.field, op: "eq" as const, value: true };
+    if (d.field === "build_android") {
+      const op: BroadcastCriteriaOp = d.op === "before" || d.op === "after" ? d.op : "eq";
+      return { field: d.field, op, value: Number(d.value) };
+    }
     return { field: d.field, op: "eq" as const, value: Number(d.value) };
   });
   return { v: 1, op: "and", conditions };
+}
+
+/**
+ * L'inverse de `draftToCriteria` : relire des critères enregistrés (une
+ * fenêtre que l'on modifie, 09/12/2026). Ce que le constructeur ne sait pas
+ * afficher est laissé de côté.
+ */
+export function criteriaToDrafts(criteria: BroadcastCriteria | null | undefined): DraftCondition[] {
+  const drafts: DraftCondition[] = [];
+  for (const c of criteria?.conditions ?? []) {
+    const id = crypto.randomUUID();
+    if (DATE_FIELDS.includes(c.field)) {
+      const rel = (c.value as { relative?: string } | null)?.relative;
+      const abs = (c.value as { absolute?: string } | null)?.absolute ?? (typeof c.value === "string" ? c.value : undefined);
+      const jours = rel ? /^-(\d+)\s*days?$/.exec(rel)?.[1] : undefined;
+      if (jours) drafts.push({ id, field: c.field, op: c.op, value: jours, mode: "relatif" });
+      else if (abs) drafts.push({ id, field: c.field, op: c.op, value: abs.slice(0, 10), mode: "date" });
+      continue;
+    }
+    if (c.field === "android_sans_version") drafts.push({ id, field: c.field, op: "eq", value: "" });
+    else if (FIELDS.some((f) => f.value === c.field) && (typeof c.value === "number" || typeof c.value === "string")) {
+      drafts.push({ id, field: c.field, op: c.op, value: String(c.value) });
+    }
+  }
+  return drafts;
 }
 
 /** Messages bloquants — ce que le serveur refuserait. */
@@ -142,7 +186,12 @@ function ConditionRow({
         value={draft.field}
         onChange={(e) => {
           const field = e.target.value as BroadcastCriteriaField;
-          onUpdate({ field, value: "", mode: "relatif", op: DATE_FIELDS.includes(field) ? "before" : "eq" });
+          onUpdate({
+            field,
+            value: "",
+            mode: "relatif",
+            op: DATE_FIELDS.includes(field) || field === "build_android" ? "before" : "eq",
+          });
         }}
       >
         {FIELDS.map((f) => (
@@ -183,6 +232,47 @@ function ConditionRow({
             </option>
           ))}
         </select>
+      )}
+
+      {draft.field === "plateforme" && (
+        <select className={`${selectClass} min-w-[140px]`} aria-label="Plateforme" value={draft.value} onChange={(e) => onUpdate({ value: e.target.value })}>
+          <option value="">—</option>
+          {PLATEFORMES.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      )}
+
+      {draft.field === "build_android" && (
+        <>
+          <select
+            className={selectClass}
+            aria-label="Opérateur"
+            value={draft.op}
+            onChange={(e) => onUpdate({ op: e.target.value as BroadcastCriteriaOp })}
+          >
+            <option value="before">plus ancienne que</option>
+            <option value="eq">égale à</option>
+            <option value="after">plus récente que</option>
+          </select>
+          <Input
+            className="h-9 w-28"
+            type="number"
+            min={1}
+            aria-label="Numéro de construction"
+            value={draft.value}
+            onChange={(e) => onUpdate({ value: e.target.value })}
+          />
+          <span className="self-center text-xs text-zinc-400">numéro de construction (page Application)</span>
+        </>
+      )}
+
+      {draft.field === "android_sans_version" && (
+        <span className="self-center text-xs text-zinc-500">
+          Téléphones Android dont l&apos;application est antérieure au suivi des versions : ils ne voient pas les fenêtres, seulement les messages.
+        </span>
       )}
 
       {estDate && (
