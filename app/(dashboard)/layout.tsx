@@ -39,41 +39,78 @@ const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
  * La navigation se filtre sur les mêmes permissions que les routes du serveur,
  * lues depuis `/admin/me`. Une entrée qui mènerait à une page répondant 403
  * apprend à l'équipe à ignorer les erreurs — mieux vaut ne pas l'afficher.
+ *
+ * LE MENU EN RUBRIQUES (10/12/2026, demande du user) : vingt-deux entrées à
+ * plat devenaient difficiles à parcourir. Chaque rubrique a un titre ; menu
+ * replié, un trait les sépare. Une rubrique dont aucune entrée n'est permise
+ * disparaît avec ses entrées.
  */
-const navItemsAll = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, permission: "stats.read" },
-  { href: "/analytics", label: "Analytics", icon: BarChart3, permission: "stats.read" },
-  { href: "/trips", label: "Trajets", icon: Route, permission: "trips.read" },
-  { href: "/users", label: "Utilisateurs", icon: Users, permission: "users.read" },
-  // Pas de facturation : la facturation grand public est exclue d'Alanya Work
-  // (décision du 15/10/2026). Le badge « vérifié », lui, est au menu.
-  { href: "/verifications", label: "Vérifications", icon: BadgeCheck, permission: "verifications.read" },
-  { href: "/groups", label: "Groupes", icon: UsersRound, permission: "groups.read" },
-  { href: "/meetings", label: "Réunions", icon: Video, permission: "meetings.read" },
-  { href: "/medias", label: "Médias", icon: ImageIcon, permission: "media.read" },
-  { href: "/geolocation", label: "Géolocalisation", icon: MapPin, permission: "stats.read" },
-  { href: "/broadcasts", label: "Diffusions", icon: Megaphone, permission: "broadcasts.read" },
-  { href: "/fenetres", label: "Fenêtres", icon: PanelTop, permission: "broadcasts.read" },
-  { href: "/reports", label: "Signalements", icon: Flag, permission: "reports.read" },
-  { href: "/welcome", label: "Bienvenue", icon: HandHeart, permission: "welcome.read" },
-  // Catalogue officiel : lecture par tout administrateur (stickers.read) ;
-  // l'écriture, la publication et la modération gardent leurs permissions
-  // propres, vérifiées par chaque page et par le serveur.
-  { href: "/stickers", label: "Stickers", icon: Sticker, permission: "stickers.read" },
-  // Gardée sur une permission d'écriture, à dessein : la page était réservée au
-  // super-admin, et la lecture seule des purges ne suffisait pas à l'ouvrir.
-  { href: "/purges", label: "Purges", icon: Eraser, permission: "purges.settings" },
-  // Lisible par tout administrateur, délibérément : un journal que seul son
-  // lecteur le plus puissant peut consulter ne protège personne de lui.
-  { href: "/audit", label: "Activité admin", icon: ScrollText, permission: "audit.read" },
-  // Sur `stats.read` plutôt qu'une permission dédiée : créer une permission
-  // aurait imposé une migration et une reconfiguration de tous les rôles pour
-  // une page en lecture seule, qui n'expose que des compteurs et des messages
-  // d'erreur techniques — rien qu'un lecteur de statistiques ne puisse voir.
-  { href: "/sante", label: "Santé du service", icon: HeartPulse, permission: "stats.read" },
-  { href: "/application", label: "Application", icon: Smartphone, permission: "settings.read" },
-  { href: "/settings", label: "Paramètres", icon: Settings, permission: "settings.read" },
-  { href: "/profile", label: "Mon profil", icon: UserCircle, permission: "profile.read" },
+type EntreeNav = { href: string; label: string; icon: typeof LayoutDashboard; permission: string };
+
+const rubriquesNav: { titre: string; entrees: EntreeNav[] }[] = [
+  {
+    titre: "Vue d'ensemble",
+    entrees: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, permission: "stats.read" },
+      { href: "/analytics", label: "Analytics", icon: BarChart3, permission: "stats.read" },
+      // Sur `stats.read` plutôt qu'une permission dédiée : créer une permission
+      // aurait imposé une migration et une reconfiguration de tous les rôles pour
+      // une page en lecture seule, qui n'expose que des compteurs et des messages
+      // d'erreur techniques — rien qu'un lecteur de statistiques ne puisse voir.
+      { href: "/sante", label: "Santé du service", icon: HeartPulse, permission: "stats.read" },
+      // Lisible par tout administrateur, délibérément : un journal que seul son
+      // lecteur le plus puissant peut consulter ne protège personne de lui.
+      { href: "/audit", label: "Activité admin", icon: ScrollText, permission: "audit.read" },
+    ],
+  },
+  {
+    titre: "Comptes",
+    entrees: [
+      { href: "/users", label: "Utilisateurs", icon: Users, permission: "users.read" },
+      // Pas de facturation : la facturation grand public est exclue d'Alanya Work
+      // (décision du 15/10/2026). Le badge « vérifié », lui, est au menu.
+      { href: "/verifications", label: "Vérifications", icon: BadgeCheck, permission: "verifications.read" },
+      { href: "/groups", label: "Groupes", icon: UsersRound, permission: "groups.read" },
+      { href: "/meetings", label: "Réunions", icon: Video, permission: "meetings.read" },
+    ],
+  },
+  {
+    titre: "Communication",
+    entrees: [
+      { href: "/broadcasts", label: "Diffusions", icon: Megaphone, permission: "broadcasts.read" },
+      { href: "/fenetres", label: "Fenêtres", icon: PanelTop, permission: "broadcasts.read" },
+      { href: "/welcome", label: "Bienvenue", icon: HandHeart, permission: "welcome.read" },
+    ],
+  },
+  {
+    titre: "Contenus et modération",
+    entrees: [
+      { href: "/medias", label: "Médias", icon: ImageIcon, permission: "media.read" },
+      { href: "/reports", label: "Signalements", icon: Flag, permission: "reports.read" },
+      // Catalogue officiel : lecture par tout administrateur (stickers.read) ;
+      // l'écriture, la publication et la modération gardent leurs permissions
+      // propres, vérifiées par chaque page et par le serveur.
+      { href: "/stickers", label: "Stickers", icon: Sticker, permission: "stickers.read" },
+      // Gardée sur une permission d'écriture, à dessein : la page était réservée au
+      // super-admin, et la lecture seule des purges ne suffisait pas à l'ouvrir.
+      { href: "/purges", label: "Purges", icon: Eraser, permission: "purges.settings" },
+    ],
+  },
+  {
+    titre: "Déplacements",
+    entrees: [
+      { href: "/trips", label: "Trajets", icon: Route, permission: "trips.read" },
+      { href: "/geolocation", label: "Géolocalisation", icon: MapPin, permission: "stats.read" },
+    ],
+  },
+  {
+    titre: "Application et réglages",
+    entrees: [
+      { href: "/application", label: "Application", icon: Smartphone, permission: "settings.read" },
+      { href: "/settings", label: "Paramètres", icon: Settings, permission: "settings.read" },
+      { href: "/profile", label: "Mon profil", icon: UserCircle, permission: "profile.read" },
+    ],
+  },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -105,7 +142,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // Tant que le profil charge, `can` répond faux et la barre reste vide : une
   // entrée qui apparaît une seconde trop tard vaut mieux qu'une qui s'affiche
   // puis disparaît.
-  const navItems = navItemsAll.filter((item) => can(item.permission));
+  const rubriques = rubriquesNav
+    .map((r) => ({ ...r, entrees: r.entrees.filter((item) => can(item.permission)) }))
+    .filter((r) => r.entrees.length > 0);
 
   return (
     <div className="flex h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950">
@@ -129,8 +168,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
         </div>
 
-        <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
+        <nav className="flex-1 px-2 py-3 overflow-y-auto">
+          {rubriques.map((rubrique, i) => (
+            <div key={rubrique.titre} className={cn("space-y-1", i > 0 && "mt-3")}>
+              {collapsed ? (
+                i > 0 && <div className="mx-2 mb-2 border-t border-zinc-200 dark:border-zinc-800" aria-hidden="true" />
+              ) : (
+                <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  {rubrique.titre}
+                </p>
+              )}
+          {rubrique.entrees.map((item) => {
             const active = pathname === item.href || pathname.startsWith(item.href + "/");
             return (
               <button
@@ -150,6 +198,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </button>
             );
           })}
+            </div>
+          ))}
         </nav>
 
         <div className="border-t dark:border-zinc-800 p-2 space-y-1">
