@@ -5,6 +5,7 @@ import {
   unbanUser,
   setUserRole,
   setUserSocle,
+  setUserSessionsWeb,
   deleteUser,
   createUser,
   updateUserPhone,
@@ -60,6 +61,17 @@ export function useSetUserRole() {
   return useMutation({
     mutationFn: ({ id, typeCompte }: { id: string; typeCompte: number }) => setUserRole(id, typeCompte),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-users'] }),
+  });
+}
+
+export function useSetUserSessionsWeb() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, sessionsWeb }: { id: string; sessionsWeb: number }) => setUserSessionsWeb(id, sessionsWeb),
+    onSuccess: (_data, { id }) => {
+      qc.invalidateQueries({ queryKey: ['admin-user-detail', id] });
+      qc.invalidateQueries({ queryKey: ['admin-audit'] });
+    },
   });
 }
 

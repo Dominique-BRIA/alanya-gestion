@@ -50,6 +50,8 @@ export interface UserDetail extends User {
   fcmToken: string;
   deviceID: string;
   paysPrefix: string;
+  /** Navigateurs ouverts en même temps, en plus du téléphone (10/12/2026). */
+  sessionsWeb?: number;
 }
 
 export interface UserActivity {

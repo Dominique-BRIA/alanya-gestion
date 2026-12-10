@@ -99,6 +99,15 @@ export async function setUserSocle(
   await api.put(`/admin/users/${id}/socle`, payload);
 }
 
+/**
+ * Combien de navigateurs ce compte peut ouvrir en même temps, en plus de son
+ * téléphone (10/12/2026). Réservé au super-admin côté serveur.
+ */
+export async function setUserSessionsWeb(id: string, sessionsWeb: number): Promise<void> {
+  if (USE_MOCK) return;
+  await api.put(`/admin/users/${id}/sessions`, { sessionsWeb });
+}
+
 export async function updateUserPhone(id: string, alanyaPhone: string): Promise<void> {
   if (USE_MOCK) return;
   await api.put(`/admin/users/${id}/phone`, { alanyaPhone });

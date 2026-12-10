@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUserDetail, useUserActivity, useUserLogins } from "@/hooks/useUserDetail";
 import { useAudit } from "@/hooks/useAudit";
-import { useBanUser, useUnbanUser, useSetUserRole, useSetUserSocle, useDeleteUser, useUpdateUserPhone, useCheckAssignablePhone } from "@/hooks/useUsers";
+import { useBanUser, useUnbanUser, useSetUserRole, useSetUserSocle, useSetUserSessionsWeb, useDeleteUser, useUpdateUserPhone, useCheckAssignablePhone } from "@/hooks/useUsers";
 import { formatDisplay, formatLiveInput, isCompletePhone, normalize, validate } from "@/lib/alanya-phone";
 import { AccountBadgeLabel, isOfficialAlanyaAccount } from "@/components/account-badge";
 import { PhoneHistoryCard } from "@/components/users/PhoneHistoryCard";
@@ -52,6 +52,7 @@ export default function UserDetailPage() {
   const deleteMutation = useDeleteUser();
   const phoneMutation = useUpdateUserPhone();
   const socleMutation = useSetUserSocle();
+  const sessionsMutation = useSetUserSessionsWeb();
 
   // Vérifié pendant la saisie : un numéro qu'un utilisateur est en train
   // d'acheter est refusé, un numéro en quarantaine passe avec un avertissement.
@@ -64,6 +65,7 @@ export default function UserDetailPage() {
   // `null` = « non touché » : la valeur affichée reste celle du serveur tant que
   // l'administrateur n'a rien changé, sans effet de bord de synchronisation.
   const [socleType, setSocleType] = useState<number | null>(null);
+  const [sessionsWeb, setSessionsWeb] = useState<number | null>(null);
 
   function refreshDetail() {
     queryClient.invalidateQueries({ queryKey: ["admin-user-detail"] });
@@ -359,6 +361,59 @@ export default function UserDetailPage() {
                     onClick={saveSocle}
                   >
                     {socleMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enregistrer"}
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })()}
+
+          {can("users.sessions") && (() => {
+            const actuel = user.sessionsWeb ?? 1;
+            const choisi = sessionsWeb ?? actuel;
+            async function saveSessions() {
+              try {
+                await sessionsMutation.mutateAsync({ id: user!.alanyaID, sessionsWeb: choisi });
+                setSessionsWeb(null);
+                refreshDetail();
+                addToast({ title: "Sessions mises à jour", variant: "success" });
+              } catch {
+                addToast({ title: "Échec de la mise à jour", variant: "error" });
+              }
+            }
+            return (
+              <Card className="border-0 shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold">Sessions simultanées</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-xs text-zinc-500">
+                    Un téléphone au plus, et ce nombre de navigateurs ouverts en même temps. Au-delà, la
+                    connexion la plus ancienne est fermée.
+                  </p>
+                  <div className="space-y-1">
+                    <label htmlFor="sessions-web" className="text-xs font-medium text-zinc-500">
+                      Navigateurs (site web)
+                    </label>
+                    <select
+                      id="sessions-web"
+                      className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                      value={choisi}
+                      onChange={(e) => setSessionsWeb(Number(e.target.value))}
+                    >
+                      {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                        <option key={n} value={n}>
+                          {n} {n === 1 ? "navigateur (par défaut)" : "navigateurs"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <Button
+                    size="sm"
+                    className="w-full"
+                    disabled={sessionsWeb === null || sessionsWeb === actuel || sessionsMutation.isPending}
+                    onClick={saveSessions}
+                  >
+                    {sessionsMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enregistrer"}
                   </Button>
                 </CardContent>
               </Card>
