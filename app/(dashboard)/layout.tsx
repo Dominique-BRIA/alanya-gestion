@@ -24,6 +24,7 @@ import {
   BadgeCheck,
   Sticker,
   Smartphone,
+  Sparkles,
   PanelTop,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -107,6 +108,7 @@ const rubriquesNav: { titre: string; entrees: EntreeNav[] }[] = [
     titre: "Application et réglages",
     entrees: [
       { href: "/application", label: "Application", icon: Smartphone, permission: "settings.read" },
+      { href: "/logos", label: "Logos du site", icon: Sparkles, permission: "settings.read" },
       { href: "/settings", label: "Paramètres", icon: Settings, permission: "settings.read" },
       { href: "/profile", label: "Mon profil", icon: UserCircle, permission: "profile.read" },
     ],
