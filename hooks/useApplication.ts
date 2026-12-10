@@ -32,8 +32,8 @@ export function useUpdateReglagesApplication() {
 export function useUploadApk() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { fichier: File; build?: string; version?: string; onProgress?: (p: number) => void }) =>
-      uploadApk(v.fichier, { build: v.build, version: v.version }, v.onProgress),
+    mutationFn: (v: { fichier: File; build?: string; version?: string; ancien?: boolean; onProgress?: (p: number) => void }) =>
+      uploadApk(v.fichier, { build: v.build, version: v.version, ancien: v.ancien }, v.onProgress),
     onSuccess: () => qc.invalidateQueries({ queryKey: CLE_APPLICATION }),
   });
 }

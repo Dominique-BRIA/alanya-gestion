@@ -27,6 +27,8 @@ export interface ApkDepose {
   taille: number;
   sha256: string;
   deposeLe: string;
+  /** La version 32 bits des anciens téléphones, du même numéro (10/12/2026). */
+  ancien?: { fichier: string; taille: number; sha256: string } | null;
 }
 
 export interface LigneVersion {
@@ -58,13 +60,14 @@ export async function updateReglagesApplication(
 /** Dépose l'APK (multipart), avec la progression de l'envoi en pourcentage. */
 export async function uploadApk(
   fichier: File,
-  champs: { build?: string; version?: string },
+  champs: { build?: string; version?: string; ancien?: boolean },
   onProgress?: (pourcent: number) => void,
 ): Promise<ApkDepose> {
   const form = new FormData();
   form.append('fichier', fichier);
   if (champs.build?.trim()) form.append('build', champs.build.trim());
   if (champs.version?.trim()) form.append('version', champs.version.trim());
+  if (champs.ancien) form.append('variante', 'ancien');
   const res = await api.post('/admin/application/apk', form, {
     headers: { 'Content-Type': 'multipart/form-data' },
     // Un APK fait plusieurs dizaines de Mo : le délai de 30 s ne suffit pas.

@@ -287,19 +287,23 @@ function Telechargement({
   const [build, setBuild] = useState("");
   const [version, setVersion] = useState("");
   const [progression, setProgression] = useState(0);
+  // La version 32 bits des anciens téléphones (10/12/2026), à côté du principal.
+  const [ancien, setAncien] = useState(false);
 
   function choisir(f: File | null) {
     setFichier(f);
-    // La CI nomme le fichier `alanya-<construction>.apk` : on propose ce numéro.
-    const m = f ? /(\d{1,7})[^\d]*\.apk$/i.exec(f.name) : null;
+    // La CI nomme les fichiers `alanya-<construction>.apk` (64 bits) et
+    // `alanya-<construction>-32bits.apk` : on propose le numéro et la variante.
+    const m = f ? /alanya-(\d{1,7})(-32bits)?\.apk$/i.exec(f.name) ?? /(\d{1,7})[^\d]*\.apk$/i.exec(f.name) : null;
     setBuild(m ? m[1] : "");
+    setAncien(!!f && /-32bits\.apk$/i.test(f.name));
   }
 
   function deposer() {
     if (!fichier) return;
     setProgression(0);
     depot.mutate(
-      { fichier, build, version, onProgress: setProgression },
+      { fichier, build, version, ancien, onProgress: setProgression },
       {
         onSuccess: (a) => {
           addToast({ title: "APK déposé", description: `Construction ${a.build}, ${taille(a.taille)}.`, variant: "success" });
@@ -337,6 +341,11 @@ function Telechargement({
               <span>
                 Construction <b>{apk.build}</b>
                 {apk.version ? ` (${apk.version})` : ""} · {taille(apk.taille)} · déposé le {dateCourte(apk.deposeLe)}
+                <span className="block text-xs text-zinc-500">
+                  {apk.ancien
+                    ? `Anciens téléphones (32 bits) : ${taille(apk.ancien.taille)}`
+                    : "Pas de version pour les anciens téléphones (32 bits)."}
+                </span>
               </span>
             ) : (
               <span className="text-zinc-500">Aucun APK déposé.</span>
@@ -357,7 +366,19 @@ function Telechargement({
               className="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-sm dark:text-zinc-400 dark:file:bg-zinc-800"
             />
             {fichier && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="apk-variante">Téléphones</Label>
+                  <select
+                    id="apk-variante"
+                    className="w-full rounded-md border px-3 py-2 text-sm bg-background"
+                    value={ancien ? "ancien" : "principal"}
+                    onChange={(e) => setAncien(e.target.value === "ancien")}
+                  >
+                    <option value="principal">Récents (64 bits) — version principale</option>
+                    <option value="ancien">Anciens (32 bits)</option>
+                  </select>
+                </div>
                 <div className="space-y-1.5">
                   <Label>Numéro de construction</Label>
                   <Input inputMode="numeric" value={build} onChange={(e) => setBuild(e.target.value)} placeholder="ex. 245" />
