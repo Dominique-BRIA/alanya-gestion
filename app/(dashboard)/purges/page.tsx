@@ -96,6 +96,12 @@ function resumeStats(p: PurgeSetting): { total: number; lignes: string[] } {
     };
   }
 
+  // Les inscriptions inachevées (11/12/2026) : des comptes entiers, pas des lignes.
+  if (p.name === "inscriptions-inachevees") {
+    const c = Number(s.comptes) || 0;
+    return { total: c, lignes: [`${n(c)} inscription${c > 1 ? "s" : ""} inachevée${c > 1 ? "s" : ""} au-delà du délai`] };
+  }
+
   if (p.name === "story") {
     const l = Number(s.lignes) || 0;
     return {

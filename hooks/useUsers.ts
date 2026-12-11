@@ -30,6 +30,7 @@ interface UsersParams {
   to?: string;
   sort?: UsersApiParams['sort'];
   order?: UsersApiParams['order'];
+  inachevees?: string;
 }
 
 export function useUsers(params: UsersParams) {

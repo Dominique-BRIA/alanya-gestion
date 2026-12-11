@@ -25,6 +25,8 @@ export interface UsersApiParams {
   to?: string;
   sort?: UserSortColumn;
   order?: OrderDir;
+  /** Inscriptions inachevées (11/12/2026) : masquées par défaut ; "seules" ou "toutes". */
+  inachevees?: string;
 }
 
 /**
@@ -50,6 +52,7 @@ export function buildUsersApiParams(query: UsersApiParams): Record<string, strin
   if (query.typeCompte != null && query.typeCompte !== "") {
     params.type_compte = query.typeCompte;
   }
+  if (query.inachevees === "seules" || query.inachevees === "toutes") params.inachevees = query.inachevees;
 
   const sort = USER_SORT_COLUMNS.includes(query.sort as UserSortColumn)
     ? (query.sort as UserSortColumn)

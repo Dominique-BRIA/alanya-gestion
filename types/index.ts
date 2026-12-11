@@ -27,6 +27,8 @@ export type VerificationStatus = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface User {
   alanyaID: string;
+  /** Inscription arrêtée avant le nom et le mot de passe (11/12/2026). */
+  inscriptionInachevee?: boolean;
   nom: string;
   pseudo: string;
   alanyaPhone: string;

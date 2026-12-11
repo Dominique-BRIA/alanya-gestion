@@ -86,8 +86,9 @@ export default function UsersPage() {
     sort: "created_at",
     order: "desc",
     page: "1",
+    inachevees: "",
   });
-  const { q, status, idPays, accountType, typeCompte, period, from: dateFrom, to: dateTo, sort, order } = filters;
+  const { q, status, idPays, accountType, typeCompte, period, from: dateFrom, to: dateTo, sort, order, inachevees } = filters;
   const page = Math.max(1, Number(filters.page) || 1);
   const [searchInput, setSearchInput] = useState(searchParams.get("q") || "");
   const search = useDebouncedValue(searchInput, 300);
@@ -118,6 +119,7 @@ export default function UsersPage() {
     order: order as UsersApiParams['order'],
     from: effectiveRange?.from,
     to: effectiveRange?.to,
+    inachevees,
   });
   const { data: countries = [] } = useCountries();
   const banMutation = useBanUser();
@@ -137,6 +139,7 @@ export default function UsersPage() {
     idPays: idPays || undefined,
     account_type: accountType || undefined,
     type_compte: typeCompte || undefined,
+    inachevees: inachevees || undefined,
     from: effectiveRange?.from.split("T")[0] || undefined,
     to: effectiveRange?.to.split("T")[0] || undefined,
     sort,
@@ -262,6 +265,15 @@ export default function UsersPage() {
                 <option value="0">Personnel</option>
                 <option value="1">Business</option>
                 <option value="2">Officiel</option>
+              </select>
+            </div>
+            {/* Les inscriptions arrêtées avant le nom et le mot de passe (11/12/2026). */}
+            <div className="space-y-1.5 min-w-[160px]">
+              <label className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Inscriptions inachevées</label>
+              <select value={inachevees} onChange={(e) => { setFilters({ inachevees: e.target.value || undefined, page: undefined }); }} className="flex h-9 w-full items-center rounded-lg border border-input bg-card px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                <option value="">Masquées</option>
+                <option value="seules">Seulement elles</option>
+                <option value="toutes">Afficher avec les autres</option>
               </select>
             </div>
             <div className="space-y-1.5 min-w-[140px]">
@@ -438,15 +450,19 @@ export default function UsersPage() {
                           : "hover:text-indigo-600 dark:hover:text-indigo-400",
                       )}
                     >
-                      <AccountBadgeLabel
-                        name={user.nom}
-                        accountType={user.accountType ?? 0}
-                        verificationStatus={user.verificationStatus ?? 0}
-                        fontSize={14}
-                        nameClassName="font-medium"
-                      />
+                      {user.inscriptionInachevee ? (
+                        <span className="text-sm italic text-zinc-400">Inscription inachevée</span>
+                      ) : (
+                        <AccountBadgeLabel
+                          name={user.nom}
+                          accountType={user.accountType ?? 0}
+                          verificationStatus={user.verificationStatus ?? 0}
+                          fontSize={14}
+                          nameClassName="font-medium"
+                        />
+                      )}
                     </button>
-                    <div className="text-xs text-zinc-400 mt-0.5">@{user.pseudo}</div>
+                    {user.pseudo ? <div className="text-xs text-zinc-400 mt-0.5">@{user.pseudo}</div> : null}
                   </td>
                   <td className="px-3 py-3">
                     <Avatar className={cn("h-9 w-9", official && "ring-2 ring-amber-300/60 dark:ring-amber-700/50")}>
