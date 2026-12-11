@@ -15,6 +15,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useApplication, useUpdateReglagesApplication, useUploadApk } from "@/hooks/useApplication";
 import type { LigneVersion, Plateforme, ReglagesApplication } from "@/lib/api/application";
 import { ExternalLink, Loader2, Save, Smartphone, Upload } from "lucide-react";
+import { PreviewPanel } from "@/components/preview/PreviewPanel";
+import type { PreviewLang } from "@/components/preview/types";
 
 /**
  * LA PAGE « APPLICATION » (09/12/2026).
@@ -143,6 +145,7 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
   const [playStore, setPlayStore] = useState(reglages.lienPlayStore ?? "");
   const [message, setMessage] = useState(reglages.messageMiseAJour ?? "");
   const [confirmerRefus, setConfirmerRefus] = useState(false);
+  const [langue, setLangue] = useState<PreviewLang>("fr");
 
   useEffect(() => {
     setAndroid(enTexte(reglages.buildMinAndroid));
@@ -176,7 +179,8 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
           aucun minimum. Le site se recharge simplement de lui-même.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {(
             [
@@ -265,6 +269,16 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
             enregistrer({ refuserSansVersion: true }, "Refus activé");
             setConfirmerRefus(false);
           }}
+        />
+        </div>
+        {/* L'écran que voit un téléphone sous la version minimale (11/12/2026),
+            avec le texte en cours de saisie. */}
+        <PreviewPanel
+          content={{ mode: "mise_a_jour", message, playStore: /^https:\/\//.test(playStore.trim()) }}
+          lang={langue}
+          onLangChange={setLangue}
+          modalTitle="Aperçu de la mise à jour"
+          className="self-start lg:sticky lg:top-4"
         />
       </CardContent>
     </Card>

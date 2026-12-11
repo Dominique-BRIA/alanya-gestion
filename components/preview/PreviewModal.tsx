@@ -2,7 +2,7 @@
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useEffect, useId, useRef } from "react";
-import { PreviewStage, type PreviewContent } from "./PreviewStage";
+import { legendeApercu, PreviewStage, type PreviewContent } from "./PreviewStage";
 import { AppThemeToggle, LangToggle } from "./PreviewToolbar";
 import type { AppTheme, PreviewLang } from "./types";
 
@@ -60,7 +60,7 @@ export function PreviewModal({
           <h2 id={titleId} className="mr-auto text-sm font-semibold">
             {title}
             <span className="ml-2 font-normal text-zinc-500">
-              {content.mode === "status" ? "· Statut 24 h" : "· Conversation"}
+              · {legendeApercu(content)}
             </span>
           </h2>
           <LangToggle value={lang} onChange={onLangChange} />

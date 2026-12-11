@@ -91,6 +91,10 @@ export interface Fenetre {
   boutonLibelle: string | null;
   boutonAction: ActionBouton;
   boutonLien: string | null;
+  /** Le second bouton (11/12/2026) : action nulle = pas de second bouton. */
+  bouton2Libelle?: string | null;
+  bouton2Action?: ActionBouton | null;
+  bouton2Lien?: string | null;
   plateformes: Plateforme[];
   buildMin: number | null;
   buildMax: number | null;

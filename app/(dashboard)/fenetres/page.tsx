@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PreviewEyeButton, PreviewPanel } from "@/components/preview/PreviewPanel";
+import type { PreviewContent } from "@/components/preview/PreviewStage";
+import type { PreviewLang } from "@/components/preview/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +47,10 @@ interface Brouillon {
   boutonLibelle: string;
   boutonAction: ActionBouton;
   boutonLien: string;
+  /** "" : pas de second bouton. */
+  bouton2Action: ActionBouton | "";
+  bouton2Libelle: string;
+  bouton2Lien: string;
   plateformes: Plateforme[];
   buildMin: string;
   buildMax: string;
@@ -60,6 +67,9 @@ const VIDE: Brouillon = {
   boutonLibelle: "",
   boutonAction: "fermer",
   boutonLien: "",
+  bouton2Action: "",
+  bouton2Libelle: "",
+  bouton2Lien: "",
   plateformes: [],
   buildMin: "",
   buildMax: "",
@@ -87,6 +97,9 @@ function depuisFenetre(f: Fenetre): Brouillon {
     boutonLibelle: f.boutonLibelle ?? "",
     boutonAction: f.boutonAction,
     boutonLien: f.boutonLien ?? "",
+    bouton2Action: f.bouton2Action ?? "",
+    bouton2Libelle: f.bouton2Libelle ?? "",
+    bouton2Lien: f.bouton2Lien ?? "",
     plateformes: f.plateformes,
     buildMin: f.buildMin == null ? "" : String(f.buildMin),
     buildMax: f.buildMax == null ? "" : String(f.buildMax),
@@ -106,6 +119,9 @@ function versSaisie(b: Brouillon): FenetreSaisie {
     boutonLibelle: b.boutonLibelle.trim() || null,
     boutonAction: b.boutonAction,
     boutonLien: b.boutonAction === "lien" ? b.boutonLien.trim() || null : null,
+    bouton2Action: b.bouton2Action || null,
+    bouton2Libelle: b.bouton2Action ? b.bouton2Libelle.trim() || null : null,
+    bouton2Lien: b.bouton2Action === "lien" ? b.bouton2Lien.trim() || null : null,
     plateformes: b.plateformes,
     buildMin: b.buildMin.trim() ? Number(b.buildMin) : null,
     buildMax: b.buildMax.trim() ? Number(b.buildMax) : null,
@@ -122,6 +138,7 @@ function erreurs(b: Brouillon): string[] {
   if (!b.titre.trim()) e.push("Un titre est nécessaire.");
   if (!b.texte.trim()) e.push("Un texte est nécessaire.");
   if (b.boutonAction === "lien" && !/^https:\/\//.test(b.boutonLien.trim())) e.push("Le lien doit commencer par https://.");
+  if (b.bouton2Action === "lien" && !/^https:\/\//.test(b.bouton2Lien.trim())) e.push("Le lien du second bouton doit commencer par https://.");
   if ([b.buildMin, b.buildMax].some((v) => v.trim() && !/^\d+$/.test(v.trim()))) e.push("Les numéros de construction sont des nombres entiers.");
   if (b.buildMin.trim() && b.buildMax.trim() && Number(b.buildMin) > Number(b.buildMax)) e.push("La construction minimale dépasse la maximale.");
   if (b.debut && b.fin && new Date(b.debut) >= new Date(b.fin)) e.push("La fin doit suivre le début.");
@@ -192,6 +209,8 @@ export default function FenetresPage() {
                   {` · vue par ${f.vues} compte(s)`}
                 </p>
               </div>
+              <div className="flex gap-1">
+                <PreviewEyeButton content={apercuDe(f)} title="Aperçu de la fenêtre" />
               {peutEcrire && (
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" aria-label="Modifier" onClick={() => setEdition(depuisFenetre(f))}>
@@ -202,6 +221,7 @@ export default function FenetresPage() {
                   </Button>
                 </div>
               )}
+              </div>
             </CardContent>
           </Card>
         ))}
@@ -230,8 +250,26 @@ export default function FenetresPage() {
   );
 }
 
+/**
+ * Ce que l'aperçu montre (11/12/2026) : la fenêtre telle que le téléphone
+ * l'affichera, avec un ou deux boutons.
+ */
+function apercuDe(b: { titre: string; texte: string; boutonLibelle: string | null; boutonAction: ActionBouton; bouton2Libelle?: string | null; bouton2Action?: ActionBouton | "" | null }): PreviewContent {
+  return {
+    mode: "fenetre",
+    titre: b.titre,
+    texte: b.texte,
+    boutons: [
+      { libelle: b.boutonLibelle || null, action: b.boutonAction },
+      ...(b.bouton2Action ? [{ libelle: b.bouton2Libelle || null, action: b.bouton2Action }] : []),
+    ],
+  };
+}
+
 function Formulaire({ initial, onFermer }: { initial: Brouillon; onFermer: () => void }) {
   const [b, setB] = useState<Brouillon>(initial);
+  const [langue, setLangue] = useState<PreviewLang>("fr");
+  const apercu = useMemo(() => apercuDe(b), [b]);
   const enregistrer = useEnregistrerFenetre();
   const { addToast } = useToast();
   const maj = (p: Partial<Brouillon>) => setB((x) => ({ ...x, ...p }));
@@ -264,7 +302,8 @@ function Formulaire({ initial, onFermer }: { initial: Brouillon; onFermer: () =>
           <X className="h-4 w-4" />
         </Button>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5">
         <div className="space-y-1.5">
           <Label>Titre</Label>
           <Input value={b.titre} maxLength={120} onChange={(e) => maj({ titre: e.target.value })} />
@@ -302,6 +341,43 @@ function Formulaire({ initial, onFermer }: { initial: Brouillon; onFermer: () =>
             <div className="space-y-1.5">
               <Label>Lien (https)</Label>
               <Input value={b.boutonLien} placeholder="https://…" onChange={(e) => maj({ boutonLien: e.target.value })} />
+            </div>
+          )}
+        </div>
+
+        {/* Le second bouton, facultatif (11/12/2026). Les applications d'avant
+            cette date n'affichent que le premier. */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label>Second bouton</Label>
+            <select
+              className="h-10 w-full rounded-md border border-zinc-200 bg-white px-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              value={b.bouton2Action}
+              onChange={(e) => maj({ bouton2Action: e.target.value as ActionBouton | "" })}
+            >
+              <option value="">Aucun</option>
+              {(Object.keys(ACTIONS) as ActionBouton[]).map((a) => (
+                <option key={a} value={a}>
+                  {ACTIONS[a]}
+                </option>
+              ))}
+            </select>
+          </div>
+          {b.bouton2Action && (
+            <div className="space-y-1.5">
+              <Label>Libellé du second bouton</Label>
+              <Input
+                value={b.bouton2Libelle}
+                maxLength={60}
+                placeholder={b.bouton2Action === "mise_a_jour" ? "Mettre à jour" : b.bouton2Action === "lien" ? "En savoir plus" : "Plus tard"}
+                onChange={(e) => maj({ bouton2Libelle: e.target.value })}
+              />
+            </div>
+          )}
+          {b.bouton2Action === "lien" && (
+            <div className="space-y-1.5">
+              <Label>Lien du second bouton (https)</Label>
+              <Input value={b.bouton2Lien} placeholder="https://…" onChange={(e) => maj({ bouton2Lien: e.target.value })} />
             </div>
           )}
         </div>
@@ -384,6 +460,15 @@ function Formulaire({ initial, onFermer }: { initial: Brouillon; onFermer: () =>
             ))}
           </ul>
         )}
+        </div>
+        {/* L'aperçu, comme pour les messages de bienvenue (11/12/2026). */}
+        <PreviewPanel
+          content={apercu}
+          lang={langue}
+          onLangChange={setLangue}
+          modalTitle="Aperçu de la fenêtre"
+          className="self-start lg:sticky lg:top-4"
+        />
       </CardContent>
     </Card>
   );

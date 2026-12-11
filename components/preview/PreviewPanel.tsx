@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { Eye } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PreviewModal } from "./PreviewModal";
-import { fitScale, PreviewStage, type PreviewContent } from "./PreviewStage";
+import { fitScale, legendeApercu, PreviewStage, type PreviewContent } from "./PreviewStage";
 import { AppThemeToggle, LangToggle } from "./PreviewToolbar";
 import type { AppTheme, PreviewLang } from "./types";
 
@@ -68,7 +68,7 @@ export function PreviewPanel({
       </div>
 
       <p className="text-center text-[11px] text-zinc-400 dark:text-zinc-500">
-        Rendu à l&apos;échelle du mobile — {content.mode === "status" ? "statut 24 h" : "conversation officielle"}
+        Rendu à l&apos;échelle du mobile — {legendeApercu(content)}
       </p>
 
       <PreviewModal
