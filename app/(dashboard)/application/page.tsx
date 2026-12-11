@@ -143,6 +143,7 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
   const [ios, setIos] = useState(enTexte(reglages.buildMinIos));
   const [web, setWeb] = useState(enTexte(reglages.buildMinWeb));
   const [playStore, setPlayStore] = useState(reglages.lienPlayStore ?? "");
+  const [appStore, setAppStore] = useState(reglages.lienAppStore ?? "");
   const [message, setMessage] = useState(reglages.messageMiseAJour ?? "");
   const [confirmerRefus, setConfirmerRefus] = useState(false);
   const [langue, setLangue] = useState<PreviewLang>("fr");
@@ -152,6 +153,7 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
     setIos(enTexte(reglages.buildMinIos));
     setWeb(enTexte(reglages.buildMinWeb));
     setPlayStore(reglages.lienPlayStore ?? "");
+    setAppStore(reglages.lienAppStore ?? "");
     setMessage(reglages.messageMiseAJour ?? "");
   }, [reglages]);
 
@@ -161,6 +163,7 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
     ios !== enTexte(reglages.buildMinIos) ||
     web !== enTexte(reglages.buildMinWeb) ||
     playStore !== (reglages.lienPlayStore ?? "") ||
+    appStore !== (reglages.lienAppStore ?? "") ||
     message !== (reglages.messageMiseAJour ?? "");
 
   function enregistrer(payload: Partial<ReglagesApplication>, succes = "Enregistré") {
@@ -211,6 +214,17 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
           />
           <p className="text-xs text-zinc-500">Vide tant que l&apos;application n&apos;est pas publiée : sur la page de téléchargement, le bouton Play Store annonce alors qu&apos;elle y arrive bientôt.</p>
         </div>
+        {/* La version iPhone (11/12/2026) : un iPhone n'installe pas d'APK. */}
+        <div className="space-y-1.5">
+          <Label>Lien de la fiche App Store</Label>
+          <Input
+            placeholder="https://apps.apple.com/app/…"
+            value={appStore}
+            disabled={!peutModifier}
+            onChange={(e) => setAppStore(e.target.value)}
+          />
+          <p className="text-xs text-zinc-500">Vide tant que la version iPhone n&apos;est pas publiée : les iPhone ne voient alors ni proposition de mise à jour ni bouton, seulement l&apos;écran bloquant si la version minimale iPhone est dépassée.</p>
+        </div>
         <div className="space-y-1.5">
           <Label>Texte de l&apos;écran de mise à jour</Label>
           <Textarea
@@ -232,6 +246,7 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
                   buildMinIos: enNombre(ios),
                   buildMinWeb: enNombre(web),
                   lienPlayStore: playStore.trim() || null,
+                  lienAppStore: appStore.trim() || null,
                   messageMiseAJour: message.trim() || null,
                 })
               }

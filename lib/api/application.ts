@@ -17,6 +17,8 @@ export interface ReglagesApplication {
   buildMinWeb: number | null;
   refuserSansVersion: boolean;
   lienPlayStore: string | null;
+  /** La fiche App Store de la version iPhone (11/12/2026). */
+  lienAppStore?: string | null;
   messageMiseAJour: string | null;
 }
 
