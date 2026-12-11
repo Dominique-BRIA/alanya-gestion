@@ -40,11 +40,50 @@ export interface LigneVersion {
   comptes: number;
 }
 
+/** Une version déjà vue (ou l'APK publiée), pour les listes déroulantes (11/12/2026). */
+export interface VersionConnue {
+  plateforme: Plateforme;
+  build: number;
+  libelle: string;
+  appareils: number;
+  comptes: number;
+  dernierVu: string | null;
+  publiee: boolean;
+}
+
+export interface StatPlateforme {
+  plateforme: Plateforme;
+  appareils: number;
+  comptes: number;
+  derniere: number | null;
+  aJour: number;
+  versions: (VersionConnue & { part: number })[];
+}
+
+export interface CompteSurVersion {
+  id: string;
+  nom: string;
+  numero: string;
+  appareil: string;
+  vuLe: string;
+}
+
 export interface EtatApplication {
   reglages: ReglagesApplication;
   apk: ApkDepose | null;
   versions: { jours: number; versions: LigneVersion[]; androidSansVersion: number };
+  connues?: VersionConnue[];
+  statistiques?: StatPlateforme[];
   lienTelechargement: string;
+}
+
+export async function fetchComptesSurVersion(
+  plateforme: Plateforme,
+  build: number,
+  page = 1,
+): Promise<{ total: number; page: number; pages: number; comptes: CompteSurVersion[] }> {
+  const res = await api.get('/admin/application/versions', { params: { plateforme, build, page } });
+  return res.data;
 }
 
 export async function fetchApplication(): Promise<EtatApplication> {

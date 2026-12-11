@@ -15,7 +15,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorState } from "@/components/ui/error-state";
 import { useToast } from "@/components/ui/toast";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useEnregistrerFenetre, useFenetres, useSupprimerFenetre } from "@/hooks/useApplication";
+import { useApplication, useEnregistrerFenetre, useFenetres, useSupprimerFenetre } from "@/hooks/useApplication";
+import { aideFormat, ChoixVersion, formatVersionValide } from "@/components/versions/ChoixVersion";
 import { CriteriaBuilder, criteriaToDrafts, draftToCriteria, type DraftCondition } from "@/components/broadcasts/CriteriaBuilder";
 import { formatCriteriaSummary } from "@/lib/criteria-labels";
 import type { ActionBouton, Fenetre, FenetreSaisie, Frequence, Plateforme } from "@/lib/api/application";
@@ -139,7 +140,11 @@ function erreurs(b: Brouillon): string[] {
   if (!b.texte.trim()) e.push("Un texte est nécessaire.");
   if (b.boutonAction === "lien" && !/^https:\/\//.test(b.boutonLien.trim())) e.push("Le lien doit commencer par https://.");
   if (b.bouton2Action === "lien" && !/^https:\/\//.test(b.bouton2Lien.trim())) e.push("Le lien du second bouton doit commencer par https://.");
-  if ([b.buildMin, b.buildMax].some((v) => v.trim() && !/^\d+$/.test(v.trim()))) e.push("Les numéros de construction sont des nombres entiers.");
+  if ((b.buildMin.trim() || b.buildMax.trim()) && b.plateformes.length !== 1) {
+    e.push("Pour viser des versions, choisissez une seule plateforme.");
+  } else if (b.plateformes.length === 1 && [b.buildMin, b.buildMax].some((v) => !formatVersionValide(b.plateformes[0], v))) {
+    e.push(`Format de version refusé : ${aideFormat(b.plateformes[0])}.`);
+  }
   if (b.buildMin.trim() && b.buildMax.trim() && Number(b.buildMin) > Number(b.buildMax)) e.push("La construction minimale dépasse la maximale.");
   if (b.debut && b.fin && new Date(b.debut) >= new Date(b.fin)) e.push("La fin doit suivre le début.");
   return e;
@@ -199,7 +204,7 @@ export default function FenetresPage() {
                 <p className="text-xs text-zinc-500">
                   {f.plateformes.length ? f.plateformes.map((p) => NOMS[p]).join(", ") : "Toutes les plateformes"}
                   {f.buildMin != null || f.buildMax != null
-                    ? ` · construction ${f.buildMin ?? "…"} à ${f.buildMax ?? "…"}`
+                    ? ` · versions ${f.buildMin ?? "…"} à ${f.buildMax ?? "…"}`
                     : ""}
                   {" · "}
                   {formatCriteriaSummary(f.criteres)}
@@ -269,6 +274,8 @@ function apercuDe(b: { titre: string; texte: string; boutonLibelle: string | nul
 function Formulaire({ initial, onFermer }: { initial: Brouillon; onFermer: () => void }) {
   const [b, setB] = useState<Brouillon>(initial);
   const [langue, setLangue] = useState<PreviewLang>("fr");
+  // Les versions connues, pour les listes de la plage de versions (11/12/2026).
+  const connues = useApplication().data?.connues ?? [];
   const apercu = useMemo(() => apercuDe(b), [b]);
   const enregistrer = useEnregistrerFenetre();
   const { addToast } = useToast();
@@ -400,16 +407,40 @@ function Formulaire({ initial, onFermer }: { initial: Brouillon; onFermer: () =>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label>Construction minimale (incluse)</Label>
-            <Input inputMode="numeric" placeholder="aucune" value={b.buildMin} onChange={(e) => maj({ buildMin: e.target.value })} />
+        {/*
+         * LA PLAGE DE VERSIONS (11/12/2026) : choisie dans la liste des
+         * versions connues, et pour UNE plateforme — Android compte 809, le
+         * site 29 950 184 : une même plage n'a de sens que pour l'une.
+         */}
+        {b.plateformes.length === 1 ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Version minimale — {NOMS[b.plateformes[0]]} (incluse)</Label>
+              <ChoixVersion
+                key={`min-${b.plateformes[0]}`}
+                plateforme={b.plateformes[0]}
+                valeur={b.buildMin}
+                onChange={(v) => maj({ buildMin: v })}
+                connues={connues}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Version maximale — {NOMS[b.plateformes[0]]} (incluse)</Label>
+              <ChoixVersion
+                key={`max-${b.plateformes[0]}`}
+                plateforme={b.plateformes[0]}
+                valeur={b.buildMax}
+                onChange={(v) => maj({ buildMax: v })}
+                connues={connues}
+              />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label>Construction maximale (incluse)</Label>
-            <Input inputMode="numeric" placeholder="aucune" value={b.buildMax} onChange={(e) => maj({ buildMax: e.target.value })} />
-          </div>
-        </div>
+        ) : (
+          <p className="rounded-md border border-dashed border-zinc-300 px-3 py-2 text-xs text-zinc-500 dark:border-zinc-700">
+            Pour viser des versions précises, cochez une seule plateforme : la fenêtre s&apos;affiche alors seulement
+            entre les versions choisies.
+          </p>
+        )}
 
         <div className="space-y-2">
           <Label>Comptes visés</Label>

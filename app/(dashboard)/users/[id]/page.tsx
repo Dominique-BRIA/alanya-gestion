@@ -367,6 +367,36 @@ export default function UserDetailPage() {
             );
           })()}
 
+          {/* Les versions de ses appareils (11/12/2026) : ce que ce compte utilise. */}
+          <Card className="border-0 shadow-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-semibold">Versions de ses appareils</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {(user.versions ?? []).length === 0 ? (
+                <p className="text-xs text-zinc-500">
+                  Aucune version connue : ce compte n&apos;a pas encore utilisé une application qui envoie sa version.
+                </p>
+              ) : (
+                (user.versions ?? []).map((v, i) => (
+                  <div key={i} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2">
+                      {v.plateforme === "web" ? <Monitor className="h-4 w-4 text-zinc-400" /> : <Smartphone className="h-4 w-4 text-zinc-400" />}
+                      <span>
+                        <span className="text-zinc-500">{v.plateforme === "web" ? "Site" : v.plateforme === "ios" ? "iPhone" : "Android"} · </span>
+                        {v.libelle}
+                        {(v.appareils ?? 1) > 1 && <span className="text-zinc-500"> · {v.appareils} appareils</span>}
+                      </span>
+                    </span>
+                    <span className="text-xs text-zinc-500">
+                      {new Date(v.vuLe).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+                    </span>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
           {can("users.sessions") && (() => {
             const actuel = user.sessionsWeb ?? 1;
             const choisi = sessionsWeb ?? actuel;

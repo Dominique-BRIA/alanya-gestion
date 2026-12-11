@@ -3,6 +3,8 @@ import {
   createFenetre,
   deleteFenetre,
   fetchApplication,
+  fetchComptesSurVersion,
+  type Plateforme,
   fetchFenetres,
   updateFenetre,
   updateReglagesApplication,
@@ -16,6 +18,15 @@ const CLE_FENETRES = ["admin-fenetres"];
 
 export function useApplication() {
   return useQuery({ queryKey: CLE_APPLICATION, queryFn: fetchApplication });
+}
+
+/** Les comptes sur une version (11/12/2026) ; rien tant qu'aucune n'est choisie. */
+export function useComptesSurVersion(plateforme: Plateforme | null, build: number | null, page: number) {
+  return useQuery({
+    queryKey: ["admin-comptes-version", plateforme, build, page],
+    queryFn: () => fetchComptesSurVersion(plateforme!, build!, page),
+    enabled: plateforme != null && build != null,
+  });
 }
 
 export function useUpdateReglagesApplication() {

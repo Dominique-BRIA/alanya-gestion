@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorState } from "@/components/ui/error-state";
 import { useToast } from "@/components/ui/toast";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useApplication, useUpdateReglagesApplication, useUploadApk } from "@/hooks/useApplication";
-import type { LigneVersion, Plateforme, ReglagesApplication } from "@/lib/api/application";
-import { ExternalLink, Loader2, Save, Smartphone, Upload } from "lucide-react";
+import { useApplication, useComptesSurVersion, useUpdateReglagesApplication, useUploadApk } from "@/hooks/useApplication";
+import type { Plateforme, ReglagesApplication, StatPlateforme, VersionConnue } from "@/lib/api/application";
+import Link from "next/link";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ChoixVersion, formatVersionValide } from "@/components/versions/ChoixVersion";
+import { ExternalLink, Loader2, Save, Smartphone, Upload, Users } from "lucide-react";
 import { PreviewPanel } from "@/components/preview/PreviewPanel";
 import type { PreviewLang } from "@/components/preview/types";
 
@@ -37,13 +40,6 @@ function dateCourte(iso: string) {
 }
 
 /** Le build du site est la minute de construction : on l'affiche en date. */
-function libelleBuild(p: Plateforme, build: number | null) {
-  if (build == null) return "—";
-  if (build === 0) return "0 (développement)";
-  if (p === "web") return `${build} (${new Date(build * 60_000).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })})`;
-  return String(build);
-}
-
 export default function ApplicationPage() {
   const { data, isLoading, isError, refetch } = useApplication();
   const { can } = usePermissions();
@@ -74,26 +70,33 @@ export default function ApplicationPage() {
           Les versions en service, la mise à jour des téléphones et le fichier à télécharger.
         </p>
       </div>
-      <Versions lignes={data.versions.versions} jours={data.versions.jours} sansVersion={data.versions.androidSansVersion} />
-      <MiseAJour reglages={data.reglages} peutModifier={peutModifier} />
+      <Versions
+        stats={data.statistiques ?? []}
+        jours={data.versions.jours}
+        sansVersion={data.versions.androidSansVersion}
+      />
+      <MiseAJour reglages={data.reglages} peutModifier={peutModifier} connues={data.connues ?? []} />
       <Telechargement apk={data.apk} lien={data.lienTelechargement} peutModifier={peutModifier} />
     </div>
   );
 }
 
-function Versions({ lignes, jours, sansVersion }: { lignes: LigneVersion[]; jours: number; sansVersion: number }) {
-  const parPlateforme = useMemo(() => {
-    const m = new Map<Plateforme, LigneVersion[]>();
-    for (const l of lignes) m.set(l.plateforme, [...(m.get(l.plateforme) ?? []), l]);
-    return m;
-  }, [lignes]);
+/**
+ * LES VERSIONS EN SERVICE (11/12/2026) : par plateforme, la part de chaque
+ * version, la part à jour, et — d'un clic — les comptes qui l'utilisent.
+ */
+function Versions({ stats, jours, sansVersion }: { stats: StatPlateforme[]; jours: number; sansVersion: number }) {
+  const [vue, setVue] = useState<{ p: Plateforme; build: number; libelle: string } | null>(null);
+  const [page, setPage] = useState(1);
+  const comptes = useComptesSurVersion(vue?.p ?? null, vue?.build ?? null, page);
+  const avecDonnees = stats.filter((s) => s.appareils > 0);
   return (
     <Card>
       <CardHeader>
         <CardTitle>Versions en service</CardTitle>
         <CardDescription>
-          Appareils vus ces {jours} derniers jours, par numéro de construction. Une application d&apos;avant le
-          suivi des versions n&apos;apparaît pas ici.
+          Appareils vus ces {jours} derniers jours : la dernière version connue de chacun. Une application d&apos;avant
+          le suivi des versions n&apos;apparaît pas ici.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -102,32 +105,124 @@ function Versions({ lignes, jours, sansVersion }: { lignes: LigneVersion[]; jour
           envoyée). Ils ne voient ni les fenêtres ni l&apos;écran de mise à jour : écrivez-leur par une annonce, critère
           « Android, ancienne version ».
         </div>
-        {lignes.length === 0 && <p className="text-sm text-zinc-500">Aucune application n&apos;a encore envoyé sa version.</p>}
-        {(["android", "ios", "web"] as Plateforme[]).map((p) =>
-          parPlateforme.get(p)?.length ? (
-            <div key={p}>
-              <h3 className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">{NOMS[p]}</h3>
+        {avecDonnees.length === 0 && <p className="text-sm text-zinc-500">Aucune application n&apos;a encore envoyé sa version.</p>}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {stats.map((s) => (
+            <div key={s.plateforme} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+              <p className="text-xs text-zinc-500">{NOMS[s.plateforme]}</p>
+              <p className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                {s.appareils} appareil{s.appareils > 1 ? "s" : ""}
+              </p>
+              <p className="text-xs text-zinc-500">
+                {s.comptes} compte{s.comptes > 1 ? "s" : ""}
+                {s.appareils > 0 ? ` · ${s.aJour} % sur la dernière version` : ""}
+              </p>
+            </div>
+          ))}
+        </div>
+        {avecDonnees.map((s) => (
+          <div key={s.plateforme}>
+            <h3 className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">{NOMS[s.plateforme]}</h3>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-zinc-500">
+                  <th className="py-1 font-medium">Version</th>
+                  <th className="py-1 font-medium">Part</th>
+                  <th className="py-1 font-medium">Appareils</th>
+                  <th className="py-1 font-medium">Comptes</th>
+                  <th className="py-1 font-medium">Dernière utilisation</th>
+                  <th className="py-1" />
+                </tr>
+              </thead>
+              <tbody>
+                {s.versions.map((v) => (
+                  <tr key={`${s.plateforme}-${v.build}`} className="border-t border-zinc-100 dark:border-zinc-800">
+                    <td className="py-1.5">
+                      {v.libelle}
+                      {v.build === s.derniere && <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">la plus récente</span>}
+                      {v.publiee && <span className="ml-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">publiée</span>}
+                    </td>
+                    <td className="py-1.5">
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 w-20 overflow-hidden rounded bg-zinc-100 dark:bg-zinc-800">
+                          <div className="h-full bg-indigo-500" style={{ width: `${v.part}%` }} />
+                        </div>
+                        <span className="text-xs text-zinc-500">{v.part} %</span>
+                      </div>
+                    </td>
+                    <td className="py-1.5">{v.appareils}</td>
+                    <td className="py-1.5">{v.comptes}</td>
+                    <td className="py-1.5 text-xs text-zinc-500">
+                      {v.dernierVu ? new Date(v.dernierVu).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—"}
+                    </td>
+                    <td className="py-1.5 text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setPage(1);
+                          setVue({ p: s.plateforme, build: v.build, libelle: v.libelle });
+                        }}
+                      >
+                        <Users className="mr-1 h-4 w-4" /> Voir les comptes
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+
+        <Dialog open={vue != null} onOpenChange={(o) => !o && setVue(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{vue ? `${NOMS[vue.p]} · ${vue.libelle}` : ""}</DialogTitle>
+              <DialogDescription>
+                {comptes.data ? `${comptes.data.total} appareil(s) sur cette version, les plus récents d'abord.` : "Chargement…"}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="max-h-[60vh] overflow-y-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-zinc-500">
-                    <th className="py-1 font-medium">Construction</th>
-                    <th className="py-1 font-medium">Appareils</th>
-                    <th className="py-1 font-medium">Comptes</th>
+                    <th className="py-1 font-medium">Compte</th>
+                    <th className="py-1 font-medium">Numéro</th>
+                    <th className="py-1 font-medium">Vu le</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {parPlateforme.get(p)!.map((l) => (
-                    <tr key={`${p}-${l.build}`} className="border-t border-zinc-100 dark:border-zinc-800">
-                      <td className="py-1.5 font-mono">{libelleBuild(p, l.build)}</td>
-                      <td className="py-1.5">{l.appareils}</td>
-                      <td className="py-1.5">{l.comptes}</td>
+                  {comptes.data?.comptes.map((c) => (
+                    <tr key={`${c.id}-${c.vuLe}`} className="border-t border-zinc-100 dark:border-zinc-800">
+                      <td className="py-1.5">
+                        <Link href={`/users/${c.id}`} className="text-indigo-600 hover:underline dark:text-indigo-400">
+                          {c.nom}
+                        </Link>
+                      </td>
+                      <td className="py-1.5 font-mono text-xs">{c.numero}</td>
+                      <td className="py-1.5 text-xs text-zinc-500">
+                        {new Date(c.vuLe).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          ) : null,
-        )}
+            {comptes.data && comptes.data.pages > 1 && (
+              <div className="flex items-center justify-end gap-2 text-sm">
+                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((x) => x - 1)}>
+                  Précédents
+                </Button>
+                <span className="text-zinc-500">
+                  {page} / {comptes.data.pages}
+                </span>
+                <Button variant="outline" size="sm" disabled={page >= comptes.data.pages} onClick={() => setPage((x) => x + 1)}>
+                  Suivants
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
@@ -136,7 +231,7 @@ function Versions({ lignes, jours, sansVersion }: { lignes: LigneVersion[]; jour
 const enTexte = (n: number | null) => (n == null ? "" : String(n));
 const enNombre = (t: string) => (t.trim() === "" ? null : Number(t.trim()));
 
-function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; peutModifier: boolean }) {
+function MiseAJour({ reglages, peutModifier, connues }: { reglages: ReglagesApplication; peutModifier: boolean; connues: VersionConnue[] }) {
   const { addToast } = useToast();
   const maj = useUpdateReglagesApplication();
   const [android, setAndroid] = useState(enTexte(reglages.buildMinAndroid));
@@ -157,7 +252,8 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
     setMessage(reglages.messageMiseAJour ?? "");
   }, [reglages]);
 
-  const invalide = [android, ios, web].some((v) => v.trim() !== "" && !/^\d+$/.test(v.trim()));
+  const invalide =
+    !formatVersionValide("android", android) || !formatVersionValide("ios", ios) || !formatVersionValide("web", web);
   const modifie =
     android !== enTexte(reglages.buildMinAndroid) ||
     ios !== enTexte(reglages.buildMinIos) ||
@@ -187,19 +283,21 @@ function MiseAJour({ reglages, peutModifier }: { reglages: ReglagesApplication; 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {(
             [
-              ["Android", android, setAndroid],
-              ["iPhone", ios, setIos],
-              ["Site web", web, setWeb],
+              ["android", android, setAndroid],
+              ["ios", ios, setIos],
+              ["web", web, setWeb],
             ] as const
-          ).map(([nom, valeur, changer]) => (
-            <div key={nom} className="space-y-1.5">
-              <Label>Construction minimale — {nom}</Label>
-              <Input
-                inputMode="numeric"
-                placeholder="aucune"
-                value={valeur}
+          ).map(([p, valeur, changer]) => (
+            <div key={p} className="space-y-1.5">
+              <Label>Version minimale — {NOMS[p]}</Label>
+              {/* Une liste des versions connues (11/12/2026), plus « Autre numéro… » vérifié. */}
+              <ChoixVersion
+                plateforme={p}
+                valeur={valeur}
+                onChange={changer}
+                connues={connues}
                 disabled={!peutModifier}
-                onChange={(e) => changer(e.target.value)}
+                vide="aucune (pas de minimum)"
               />
             </div>
           ))}

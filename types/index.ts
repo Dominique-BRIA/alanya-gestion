@@ -52,6 +52,8 @@ export interface UserDetail extends User {
   paysPrefix: string;
   /** Navigateurs ouverts en même temps, en plus du téléphone (10/12/2026). */
   sessionsWeb?: number;
+  /** Les versions de ses appareils (11/12/2026). */
+  versions?: { plateforme: 'android' | 'ios' | 'web'; build: number | null; libelle: string; appareils?: number; vuLe: string }[];
 }
 
 export interface UserActivity {
