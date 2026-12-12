@@ -20,6 +20,8 @@ export interface ReglagesApplication {
   /** La fiche App Store de la version iPhone (11/12/2026). */
   lienAppStore?: string | null;
   messageMiseAJour: string | null;
+  /** Numéros Alanya ouverts sur plusieurs téléphones à la fois (12/12/2026). */
+  comptesTest?: string[];
 }
 
 export interface ApkDepose {

@@ -240,6 +240,7 @@ function MiseAJour({ reglages, peutModifier, connues }: { reglages: ReglagesAppl
   const [playStore, setPlayStore] = useState(reglages.lienPlayStore ?? "");
   const [appStore, setAppStore] = useState(reglages.lienAppStore ?? "");
   const [message, setMessage] = useState(reglages.messageMiseAJour ?? "");
+  const [comptesTest, setComptesTest] = useState((reglages.comptesTest ?? []).join(", "));
   const [confirmerRefus, setConfirmerRefus] = useState(false);
   const [langue, setLangue] = useState<PreviewLang>("fr");
 
@@ -250,7 +251,12 @@ function MiseAJour({ reglages, peutModifier, connues }: { reglages: ReglagesAppl
     setPlayStore(reglages.lienPlayStore ?? "");
     setAppStore(reglages.lienAppStore ?? "");
     setMessage(reglages.messageMiseAJour ?? "");
+    setComptesTest((reglages.comptesTest ?? []).join(", "));
   }, [reglages]);
+
+  // Séparés par une virgule ou un retour à la ligne ; un numéro s'écrit
+  // volontiers avec des espaces (« 1 010 101 003 »).
+  const numerosTest = comptesTest.split(/[,;\n]/).map((n) => n.replace(/\D/g, "")).filter(Boolean);
 
   const invalide =
     !formatVersionValide("android", android) || !formatVersionValide("ios", ios) || !formatVersionValide("web", web);
@@ -260,7 +266,8 @@ function MiseAJour({ reglages, peutModifier, connues }: { reglages: ReglagesAppl
     web !== enTexte(reglages.buildMinWeb) ||
     playStore !== (reglages.lienPlayStore ?? "") ||
     appStore !== (reglages.lienAppStore ?? "") ||
-    message !== (reglages.messageMiseAJour ?? "");
+    message !== (reglages.messageMiseAJour ?? "") ||
+    numerosTest.join() !== (reglages.comptesTest ?? []).join();
 
   function enregistrer(payload: Partial<ReglagesApplication>, succes = "Enregistré") {
     maj.mutate(payload, {
@@ -334,6 +341,20 @@ function MiseAJour({ reglages, peutModifier, connues }: { reglages: ReglagesAppl
             onChange={(e) => setMessage(e.target.value)}
           />
         </div>
+        {/* Les comptes remis à Google pour examiner l'application (12/12/2026). */}
+        <div className="space-y-1.5">
+          <Label>Comptes de test</Label>
+          <Input
+            placeholder="Numéros Alanya, séparés par une virgule"
+            value={comptesTest}
+            disabled={!peutModifier}
+            onChange={(e) => setComptesTest(e.target.value)}
+          />
+          <p className="text-xs text-zinc-500">
+            Ces comptes s&apos;ouvrent sur plusieurs téléphones en même temps : la règle « un compte, un téléphone » ne
+            s&apos;applique pas à eux. Réservé aux comptes confiés à ceux qui examinent l&apos;application. 10 au plus.
+          </p>
+        </div>
         {peutModifier && (
           <div className="flex justify-end">
             <Button
@@ -346,6 +367,7 @@ function MiseAJour({ reglages, peutModifier, connues }: { reglages: ReglagesAppl
                   lienPlayStore: playStore.trim() || null,
                   lienAppStore: appStore.trim() || null,
                   messageMiseAJour: message.trim() || null,
+                  comptesTest: numerosTest,
                 })
               }
             >
