@@ -22,6 +22,7 @@ import {
   ScrollText,
   Flag,
   BadgeCheck,
+  Store,
   Sticker,
   Smartphone,
   Sparkles,
@@ -71,6 +72,8 @@ const rubriquesNav: { titre: string; entrees: EntreeNav[] }[] = [
       // Pas de facturation : la facturation grand public est exclue d'Alanya Work
       // (décision du 15/10/2026). Le badge « vérifié », lui, est au menu.
       { href: "/verifications", label: "Vérifications", icon: BadgeCheck, permission: "verifications.read" },
+      // Les enseignes de l'API développeur : valider, refuser, suspendre (19/12/2026).
+      { href: "/enseignes", label: "Enseignes", icon: Store, permission: "enseignes.read" },
       { href: "/groups", label: "Groupes", icon: UsersRound, permission: "groups.read" },
       { href: "/meetings", label: "Réunions", icon: Video, permission: "meetings.read" },
     ],
