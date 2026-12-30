@@ -22,6 +22,7 @@ import {
 } from "@/components/skeletons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/toast";
+import { EffacementAppareils } from "@/components/users/EffacementAppareils";
 import { ArrowLeft, MessageSquare, Phone, Users, Smile, Calendar, Globe, Smartphone, Monitor, Clock, Shield, Mail, Ban as BanIcon, CheckCircle2, Shield as ShieldUp, ShieldOff, Trash2, Loader2, X, ZoomIn } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import {
@@ -222,6 +223,7 @@ export default function UserDetailPage() {
                       Bannir
                     </Button>
                   )}
+              <EffacementAppareils id={user.alanyaID} nom={user.nom || user.pseudo} onChange={refreshDetail} />
               {can("users.phone") && (
                 <Button
                   variant="outline"
