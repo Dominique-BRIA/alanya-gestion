@@ -415,6 +415,15 @@ export interface CallSettings {
 export interface DeveloperSettings {
   /** Combien d'enseignes une personne peut créer. 0 ferme la création. */
   enseignesParPersonne: number;
+  /** Peut-on créer une enseigne avec un numéro neuf ? */
+  nouveauNumero: boolean;
+  /** Peut-on relier l'API au numéro que la personne a déjà ? */
+  numeroExistant: boolean;
+  /** Faux : le serveur n'est pas encore prêt pour les numéros existants. */
+  numeroExistantPret: boolean;
+  /** Jours pendant lesquels un message non reçu par le logiciel reste demandable. */
+  joursNonRecus: number;
+  joursNonRecusMax: number;
   /** Plus grande valeur acceptée par le serveur. */
   maximum: number;
   /** Enseignes existantes, toutes personnes confondues. */

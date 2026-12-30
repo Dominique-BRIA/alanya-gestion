@@ -248,6 +248,11 @@ export default function EnseignesPage() {
                     <TableCell>
                       <span className="block font-medium text-zinc-900 dark:text-zinc-100">{e.nom || "Sans nom"}</span>
                       <span className="block text-xs tabular-nums text-zinc-400">n° {e.numero}</span>
+                      {e.numeroExistant && (
+                        <span className="mt-1 inline-block rounded border border-zinc-300 px-1.5 py-0.5 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+                          Numéro existant : lit ses discussions à deux
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm">
                       <span className="block">{e.proprietaire.nom || `Compte ${e.proprietaire.numero}`}</span>

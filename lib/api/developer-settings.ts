@@ -1,4 +1,9 @@
 import { DeveloperSettings } from '@/types';
+
+export type ReglagesDeveloppeur = Pick<
+  DeveloperSettings,
+  'enseignesParPersonne' | 'nouveauNumero' | 'numeroExistant' | 'joursNonRecus'
+>;
 import { api } from '@/lib/api';
 
 export async function fetchDeveloperSettings(): Promise<DeveloperSettings> {
@@ -7,11 +12,11 @@ export async function fetchDeveloperSettings(): Promise<DeveloperSettings> {
 }
 
 /**
- * Change le nombre d'enseignes qu'une personne peut créer dans l'espace
- * développeur. Réservé au super-admin côté serveur (`settings.write`).
+ * Change un ou plusieurs réglages de l'espace développeur ; les absents
+ * gardent leur valeur. Réservé au super-admin côté serveur (`settings.write`).
  * Effet immédiat sur les créations suivantes.
  */
-export async function updateDeveloperSettings(enseignesParPersonne: number): Promise<DeveloperSettings> {
-  const res = await api.put('/admin/developer-settings', { enseignesParPersonne });
+export async function updateDeveloperSettings(changements: Partial<ReglagesDeveloppeur>): Promise<DeveloperSettings> {
+  const res = await api.put('/admin/developer-settings', changements);
   return res.data as DeveloperSettings;
 }

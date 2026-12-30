@@ -14,6 +14,8 @@ export interface EnseigneRow {
   nom: string;
   /** Le numéro Alanya de l'enseigne : l'expéditeur de ses messages. */
   numero: string;
+  /** L'API écrit avec le numéro de la personne, et lit ses discussions à deux. */
+  numeroExistant?: boolean;
   statut: StatutEnseigne;
   motif: string | null;
   creeLe: string;
