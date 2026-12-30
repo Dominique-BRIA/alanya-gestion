@@ -29,6 +29,7 @@ import {
   PanelTop,
   Fingerprint,
   KeyRound,
+  FolderOpen,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AdminAlerts } from "@/components/layout/AdminAlerts";
@@ -88,6 +89,8 @@ const rubriquesNav: { titre: string; entrees: EntreeNav[] }[] = [
       { href: "/broadcasts", label: "Diffusions", icon: Megaphone, permission: "broadcasts.read" },
       { href: "/fenetres", label: "Fenêtres", icon: PanelTop, permission: "broadcasts.read" },
       { href: "/welcome", label: "Bienvenue", icon: HandHeart, permission: "welcome.read" },
+      // Les avis envoyés par l'API au nom des organisations (30/12/2026).
+      { href: "/dossiers", label: "Suivi de dossier", icon: FolderOpen, permission: "dossiers.read" },
     ],
   },
   {

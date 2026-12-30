@@ -9,7 +9,7 @@ export interface ApparenceBadge {
 }
 
 export interface BadgeConfig extends ApparenceBadge {
-  type: 'officiel' | 'verifie';
+  type: 'officiel' | 'verifie' | 'enseigne' | 'organisation';
   defaut: ApparenceBadge;
 }
 

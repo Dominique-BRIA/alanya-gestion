@@ -15,6 +15,8 @@ import type { ApparenceBadge } from "@/lib/api/badges";
 const NOMS: Record<string, string> = {
   officiel: "Compte officiel (Alanya Work)",
   verifie: "Entreprise vérifiée",
+  enseigne: "Enseigne de l'API",
+  organisation: "Suivi de dossier d'une organisation",
 };
 
 /**
