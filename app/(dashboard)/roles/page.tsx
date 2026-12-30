@@ -15,6 +15,7 @@ const FONCTIONS: { code: Fonction; libelle: string; detail: string }[] = [
   { code: "empreintes.demander", libelle: "Demander une vérification d'empreinte", detail: "Dépose le code ou le fichier et donne le motif." },
   { code: "empreintes.autoriser", libelle: "Autoriser une vérification d'empreinte", detail: "Accepte ou refuse la demande d'une autre personne." },
   { code: "diffusions.valider", libelle: "Valider les diffusions", detail: "Laisse partir, ou refuse, la diffusion écrite par une autre personne." },
+  { code: "deplacements.suivre", libelle: "Suivre une personne en direct", detail: "Voit sur la carte une personne qui l'a accepté, et imprime son trajet." },
   { code: "acces.limite", libelle: "Accès limité à ces fonctions", detail: "Le compte ne voit rien d'autre dans la console." },
 ];
 

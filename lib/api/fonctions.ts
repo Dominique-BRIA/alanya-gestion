@@ -2,7 +2,7 @@
 
 import { api } from "@/lib/api";
 
-export type Fonction = "empreintes.demander" | "empreintes.autoriser" | "diffusions.valider" | "acces.limite";
+export type Fonction = "empreintes.demander" | "empreintes.autoriser" | "diffusions.valider" | "deplacements.suivre" | "acces.limite";
 
 export interface CompteConsole {
   id: string;

@@ -30,6 +30,7 @@ import {
   Fingerprint,
   KeyRound,
   FolderOpen,
+  Navigation,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AdminAlerts } from "@/components/layout/AdminAlerts";
@@ -111,6 +112,8 @@ const rubriquesNav: { titre: string; entrees: EntreeNav[] }[] = [
   {
     titre: "Déplacements",
     entrees: [
+      // Suivre une personne en direct sur la carte (30/12/2026, A11).
+      { href: "/deplacements", label: "Suivi en direct", icon: Navigation, permission: "deplacements.read" },
       { href: "/trips", label: "Trajets", icon: Route, permission: "trips.read" },
       { href: "/geolocation", label: "Géolocalisation", icon: MapPin, permission: "stats.read" },
     ],
