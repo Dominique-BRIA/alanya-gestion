@@ -10,6 +10,8 @@ import type {
 const FIELD_LABELS: Record<BroadcastCriteriaField, string> = {
   idPays: 'Pays',
   idCompany: 'Entreprise',
+  idAgence: 'Unité',
+  idService: 'Service',
   type_compte: 'Type de compte',
   idVille: 'Ville',
   genre: 'Genre',
@@ -50,6 +52,10 @@ function formatCondition(c: BroadcastCondition, ctx?: Contexte): string {
   if (c.field === 'idCompany' && c.op === 'eq') {
     const name = ctx?.companyName?.(Number(c.value));
     return name ? `${label} = ${name}` : `${label} n° ${c.value}`;
+  }
+  if (c.field === 'idAgence' || c.field === 'idService') {
+    const n = Array.isArray(c.value) ? c.value.length : 1;
+    return c.field === 'idAgence' ? `${n} unité(s)` : `${n} service(s)`;
   }
   if (c.field === 'type_compte' && c.op === 'eq') {
     return libelleTypeCompte(Number(c.value));

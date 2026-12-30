@@ -46,6 +46,8 @@ const typeOptions = [
 
 const statusOptions = [
   { value: "", label: "Tous" },
+  { value: "pending_approval", label: "À valider" },
+  { value: "rejected", label: "Refusée" },
   { value: "active", label: "En cours" },
   { value: "completed", label: "Terminée" },
   { value: "partial_failed", label: "Échec partiel" },

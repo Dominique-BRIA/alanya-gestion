@@ -385,6 +385,10 @@ export interface AppSettings {
   maintenance: boolean;
   appName: string;
   apiUrl: string;
+  /** Création de comptes ouverte à tous (30/12/2026). */
+  inscriptionLibre?: boolean;
+  /** Vérification d'empreinte dans l'application et sur le site. */
+  empreinteApplication?: boolean;
 }
 
 /** Quels relais TURN passent en premier dans les appels. */
@@ -442,6 +446,8 @@ export interface MediaItem {
 export type BroadcastCriteriaField =
   | 'idPays'
   | 'idCompany'
+  | 'idAgence'
+  | 'idService'
   | 'type_compte'
   | 'idVille'
   | 'genre'
@@ -485,6 +491,8 @@ export interface BroadcastCriteria {
 }
 
 export type BroadcastPushStatus =
+  | 'pending_approval'
+  | 'rejected'
   | 'preparing'
   | 'queued'
   | 'running'
@@ -496,6 +504,12 @@ export interface Broadcast {
   senderId: string;
   senderName?: string;
   createdBy: string;
+  createdByName?: string | null;
+  createdAt?: string;
+  /** La seconde personne : celle qui a validé ou refusé. */
+  decidedByName?: string | null;
+  decidedAt?: string | null;
+  rejectionReason?: string | null;
   kind?: number;
   content: string;
   contentEn?: string | null;
@@ -564,6 +578,8 @@ export interface BroadcastFormData {
   confirmedEstimate?: number;
   /** Boutons sous le message — jamais sur un statut. */
   buttons?: BroadcastButton[];
+  /** Message à une organisation : une seule langue suffit. */
+  singleLanguage?: boolean;
 }
 
 export interface BroadcastsResponse {

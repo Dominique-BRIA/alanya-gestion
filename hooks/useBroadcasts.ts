@@ -8,6 +8,7 @@ import {
   createOfficialAccount,
   fetchVilles,
   cancelScheduledBroadcast,
+  decideBroadcast,
 } from '@/lib/mock-data';
 import type { BroadcastFormData, BroadcastCriteria } from '@/types';
 import { api } from '@/lib/api';
@@ -103,6 +104,31 @@ export function useEntreprises() {
       return (res.data?.items ?? []) as { idCompany: number; libelle: string; comptes: number }[];
     },
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Les unités et les services d'une organisation, en lecture. */
+export function useUnites(idCompany: number | null) {
+  return useQuery({
+    queryKey: ['admin-unites', idCompany],
+    queryFn: async () =>
+      (await api.get(`/admin/entreprises/${idCompany}/unites`)).data as Record<
+        'unites' | 'services',
+        { id: number; libelle: string; comptes: number }[]
+      >,
+    enabled: idCompany != null,
+  });
+}
+
+/** Valider ou refuser la diffusion écrite par un autre. */
+export function useDecideBroadcast() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: decideBroadcast,
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['admin-broadcasts'] });
+      qc.invalidateQueries({ queryKey: ['admin-broadcast'] });
+    },
   });
 }
 

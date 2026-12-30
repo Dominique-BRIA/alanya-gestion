@@ -221,12 +221,10 @@ export default function NewBroadcastPage() {
       onSuccess: (result) => {
         const scheduled = result && "scheduled" in result && result.scheduled;
         addToast({
-          title: scheduled ? "Diffusion programmée" : isStatut ? "Statut publié" : "Diffusion lancée",
+          title: "Envoyé à la validation",
           description: scheduled
-            ? `Envoi prévu le ${new Date(result.scheduledAt).toLocaleString("fr-FR")}.`
-            : isStatut
-              ? "Votre statut a été publié."
-              : "La diffusion est en cours de traitement.",
+            ? `Une autre personne doit valider avant le ${new Date(result.scheduledAt).toLocaleString("fr-FR")}.`
+            : "Rien ne part tant qu'une autre personne n'a pas validé.",
           variant: "success",
         });
         setConfirmOpen(false);

@@ -27,6 +27,8 @@ import {
   Smartphone,
   Sparkles,
   PanelTop,
+  Fingerprint,
+  KeyRound,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AdminAlerts } from "@/components/layout/AdminAlerts";
@@ -74,6 +76,8 @@ const rubriquesNav: { titre: string; entrees: EntreeNav[] }[] = [
       { href: "/verifications", label: "Vérifications", icon: BadgeCheck, permission: "verifications.read" },
       // Les enseignes de l'API développeur : valider, refuser, suspendre (19/12/2026).
       { href: "/enseignes", label: "Enseignes", icon: Store, permission: "enseignes.read" },
+      // Qui peut vérifier une empreinte, qui valide une diffusion (30/12/2026).
+      { href: "/roles", label: "Fonctions", icon: KeyRound, permission: "fonctions.write" },
       { href: "/groups", label: "Groupes", icon: UsersRound, permission: "groups.read" },
       { href: "/meetings", label: "Réunions", icon: Video, permission: "meetings.read" },
     ],
@@ -90,6 +94,7 @@ const rubriquesNav: { titre: string; entrees: EntreeNav[] }[] = [
     titre: "Contenus et modération",
     entrees: [
       { href: "/medias", label: "Médias", icon: ImageIcon, permission: "media.read" },
+      { href: "/empreintes", label: "Empreintes", icon: Fingerprint, permission: "empreintes.read" },
       { href: "/reports", label: "Signalements", icon: Flag, permission: "reports.read" },
       // Catalogue officiel : lecture par tout administrateur (stickers.read) ;
       // l'écriture, la publication et la modération gardent leurs permissions

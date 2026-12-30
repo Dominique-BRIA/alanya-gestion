@@ -33,5 +33,6 @@ export function toBroadcastApiPayload(data: import("@/types").BroadcastFormData)
     confirmedEstimate: data.confirmedEstimate,
     // Un statut ne porte pas de bouton : le serveur le refuserait.
     buttons: !isStatus && data.buttons?.length ? data.buttons : undefined,
+    singleLanguage: data.singleLanguage || undefined,
   };
 }

@@ -12,6 +12,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SettingsPageSkeleton } from "@/components/skeletons";
 import { BadgesCard } from "@/components/settings/BadgesCard";
 import { AppelsCard } from "@/components/settings/AppelsCard";
+import { AccesApplicationCard } from "@/components/settings/AccesApplicationCard";
 import { DeveloppeurCard } from "@/components/settings/DeveloppeurCard";
 import { PagesLegalesCard } from "@/components/settings/PagesLegalesCard";
 import { useToast } from "@/components/ui/toast";
@@ -235,6 +236,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
+        <AccesApplicationCard />
         <AppelsCard canEdit={isSuper} />
 
         <DeveloppeurCard canEdit={isSuper} />

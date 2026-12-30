@@ -42,6 +42,10 @@ export async function createBroadcast(data: BroadcastFormData): Promise<Broadcas
   return res.data;
 }
 
+export async function decideBroadcast(v: { id: number; valider: boolean; motif?: string }): Promise<Broadcast> {
+  return (await api.post(`/admin/broadcasts/${v.id}/decision`, { valider: v.valider, motif: v.motif })).data;
+}
+
 export async function cancelScheduledBroadcast(jobId: number): Promise<void> {
   await api.delete(`/admin/broadcasts/scheduled/${jobId}`);
 }

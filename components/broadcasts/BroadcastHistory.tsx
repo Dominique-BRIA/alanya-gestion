@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { useBroadcasts, useCancelScheduledBroadcast } from "@/hooks/useBroadcasts";
 import { BroadcastHistorySkeleton } from "@/components/skeletons";
 import { BroadcastProgress, isActiveBroadcastStatus } from "./BroadcastProgress";
+import { BroadcastDecision } from "./BroadcastDecision";
 import { PreviewEyeButton } from "@/components/preview/PreviewPanel";
 import type { PreviewContent } from "@/components/preview/PreviewStage";
 import type { PreviewLang } from "@/components/preview/types";
@@ -74,6 +75,9 @@ function BroadcastRow({
   const isStatus = b.kind === 1;
   const TypeIcon = isStatus ? Radio : mediaTypeIcons[b.type] || FileText;
   const criteriaLabel = formatCriteriaSummary(b.criteria, { countryName });
+  // Pas encore partie, ou refusée : ni date d'envoi, ni ouvertures.
+  const partie = b.status !== "pending_approval" && b.status !== "rejected";
+  const quand = new Date(partie ? b.sentAt : (b.createdAt ?? b.sentAt));
   const showProgress =
     b.pushJobsTotal > 0 ||
     isActiveBroadcastStatus(b.status) ||
@@ -117,13 +121,14 @@ function BroadcastRow({
           <div className="flex flex-wrap items-center gap-3 text-[10px] text-zinc-400">
             <span className="flex items-center gap-1">
               <Calendar className="h-3 w-3" />
-              {new Date(b.sentAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}{" "}
-              {new Date(b.sentAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+              {partie ? "" : "Écrite le "}
+              {quand.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}{" "}
+              {quand.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
             </span>
             <span className="font-mono tabular-nums">
               {(b.estimate ?? 0).toLocaleString("fr-FR")} dest.
             </span>
-            <span
+            {partie && <span
               className="font-mono tabular-nums"
               title={
                 b.deliveredCountRefreshedAt
@@ -132,7 +137,13 @@ function BroadcastRow({
               }
             >
               {formatOpenRate(b)} ouvertures
-            </span>
+            </span>}
+            {b.createdByName && (
+              <span>
+                écrite par {b.createdByName}
+                {partie && b.decidedByName ? `, validée par ${b.decidedByName}` : ""}
+              </span>
+            )}
             {b.deliveredCountRefreshedAt && (
               <span className="flex items-center gap-1 text-zinc-300 dark:text-zinc-600">
                 <Clock className="h-3 w-3" />
@@ -142,6 +153,7 @@ function BroadcastRow({
           </div>
         </div>
         {showProgress && <BroadcastProgress broadcastId={b.id} compact />}
+        <BroadcastDecision b={b} />
       </div>
 
       <PreviewEyeButton
